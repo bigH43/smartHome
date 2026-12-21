@@ -1,14 +1,22 @@
 #include <WiFi.h>
 #include "secrets.h"
 #include <ArduinoWebsockets.h>
+#include <ESP_I2S.h>
 
 using namespace websockets;
 WebsocketsClient client;
+I2SClass i2s;
 
 const char* serverIP = "10.0.0.228";
 const uint16_t port = 8765;
 bool disconnected;
 unsigned long time1 = millis();
+#define CHUNK_BYTES 1024
+uint8_t chunk[CHUNK_BYTES];
+
+#define I2S_WS 25
+#define I2S_SD 32
+#define I2S_SCK 33
 
 void reconnectWS() {
   bool connected = client.connect(serverIP, port, "/Kitchen");
@@ -50,6 +58,15 @@ void onEventsCB(WebsocketsEvent event, String data){
 void setup() {
   // put your setup code here, to run once:
   Serial.begin(9600);
+  i2s.setPins(I2S_SCK, I2S_WS, -1, I2S_SD);
+
+  if(!i2s.begin(I2S_MODE_STD, 16000, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_LEFT)){
+    Serial.println("Failed to initialize i2s");
+    while(1);
+  }
+
+  Serial.println("I2S initialized");
+
   WiFi.begin(ssid, password);
   Serial.print("Connecting to WiFi...");
   for (int i = 0; i < 20 && WiFi.status() != WL_CONNECTED; i++) {
@@ -85,14 +102,17 @@ void loop() {
   if(millis() - time1 >= 100){
     time1 = millis();
     client.available(true);
-    Serial.println(client.available());
-    Serial.println(WiFi.status());
-    Serial.println("disconnected = " + disconnected);
-    Serial.println(millis());
   }
 
   if(disconnected == true){
     Serial.println("Websocket connection dropped.");
     reconnectWS();
   }
+
+  size_t n = i2s.readBytes((char*)chunk, CHUNK_BYTES);
+  if(n == 0){
+    Serial.println("I2S read error");
+  }
+
+  client.sendBinary((char*)chunk, n);
 }

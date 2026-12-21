@@ -8,6 +8,8 @@ async def handler(websocket):
             if isinstance(message, str):
                 print(f"message recieved from ESP32: {message}")
                 continue
+            if isinstance(message, bytes):
+                print(f"Binary data recieved. Length: {len(message)}")
     except websockets.exceptions.ConnectionClosed:
         print(f"ESP32 connection close {websocket.remote_address}")
         
