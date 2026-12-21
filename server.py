@@ -2,7 +2,7 @@ import asyncio
 import websockets
 
 async def handler(websocket):
-    print(f"ESP32 connected from {websocket.remote_address}")
+    print(f"ESP32 connected from {websocket.remote_address} in room {websocket.request.path}")
     try:
         async for message in websocket:
             if isinstance(message, str):
@@ -15,3 +15,6 @@ async def main():
     async with websockets.serve(handler, "0.0.0.0", 8765):
         print("Test Server running smoothly on port 8765. Listening for ESP32 stream...")
         await asyncio.Future()
+
+if __name__ == "__main__":
+    asyncio.run(main())

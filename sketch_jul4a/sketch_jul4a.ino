@@ -24,7 +24,7 @@ U8G2_FOR_ADAFRUIT_GFX u8f; // Oliver's bridge object
 
 const i2s_port_t I2S_PORT = I2S_NUM_0;
 const int BUFFER_SIZE = 512;
-const char* serverIP = "10.0.0.77";
+const char* serverIP = "10.0.0.228";
 const uint16_t port  = 8765;
 char audioBuffer[BUFFER_SIZE * 2];
 
